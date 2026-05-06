@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DBpedia Literature Lens</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- شريط التنقل -->
+<nav class="navbar">
+    <div class="logo">📚 DBpedia Literature Lens</div>
+    <div class="nav-links">
+        <a href="/q1">📖 Books &gt;500p</a>
+        <a href="/q2">✍️ Prolific Writers</a>
+        <a href="/q3">🎂 Birthdays</a>
+        <a href="/search">🤖 AI Search</a>
+    </div>
+    <div class="nav-right">
+        <span class="source-badge">Source: <b>{{ session.get('source', 'online')|upper }}</b></span>
+        <a href="/toggle_source" class="btn-toggle">🔄 Switch</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- عنوان الصفحة -->
+    <div class="page-header">
+        <h1>Welcome to Literature Lens</h1>
+        <p>Explore DBpedia literary data — switch between your local GraphDB or the online DBpedia endpoint.</p>
+    </div>
+
+    <!-- بطاقات الاستعلامات السريعة -->
+    <div class="hero-grid">
+        <a href="/q1" class="hero-card">
+            <div class="icon">📖</div>
+            <h4>The Tome Raider</h4>
+            <p>Books with more than 500 pages, ordered by length.</p>
+        </a>
+        <a href="/q2" class="hero-card">
+            <div class="icon">✍️</div>
+            <h4>Prolific Writers</h4>
+            <p>Authors with more than 2 books in the database.</p>
+        </a>
+        <a href="/q3" class="hero-card">
+            <div class="icon">🎂</div>
+            <h4>Birthday Curator</h4>
+            <p>Discover authors born on today's date.</p>
+        </a>
+        <a href="/search" class="hero-card">
+            <div class="icon">🤖</div>
+            <h4>AI Natural Search</h4>
+            <p>Ask in English — AI generates the SPARQL query.</p>
+        </a>
+    </div>
+
+    <!-- بحث Q3 بالتاريخ -->
+    <div class="search-box">
+        <h3>🎂 Find Authors by Birthday</h3>
+        <form action="/q3" method="GET">
+            <input type="text" name="date" placeholder="Format: MM-DD  (e.g. 07-21)">
+            <button type="submit">Search Authors</button>
+        </form>
+    </div>
+
+</div>
+
+<div class="footer">ENSET Skikda — Web Semantic Mini-Project 2026 · DBpedia Literature Lens</div>
+
+</body>
+</html>

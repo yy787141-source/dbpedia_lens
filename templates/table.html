@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- شريط التنقل -->
+<nav class="navbar">
+    <a href="/" class="btn-toggle">⬅ Back</a>
+    <div class="logo">{{ title }}</div>
+    <div class="nav-right">
+        <span class="source-badge">Source: <b>{{ session.get('source', 'online')|upper }}</b></span>
+        <a href="/toggle_source" class="btn-toggle">🔄 Switch</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- رسالة خطأ في حالة فشل الاتصال -->
+    {% if results.error %}
+        <div class="error-box">
+            ⚠️ Connection Error: Check if GraphDB is running on localhost:7200
+        </div>
+    {% else %}
+
+        <!-- عنوان مع عدد النتائج -->
+        <div class="page-header">
+            <h1>{{ title }}</h1>
+            <p>{{ results["results"]["bindings"] | length }} result(s) found.</p>
+        </div>
+
+        <!-- الجدول -->
+        <table>
+            <thead>
+                <tr>
+                    {% for key in results["head"]["vars"] %}
+                        <th>{{ key.replace('_', ' ') }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results["results"]["bindings"] %}
+                <tr>
+                    {% for key in results["head"]["vars"] %}
+                        <td>{{ row[key].value if key in row else '—' }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+</div>
+
+<div class="footer">ENSET Skikda — Web Semantic Mini-Project 2026</div>
+
+</body>
+</html>

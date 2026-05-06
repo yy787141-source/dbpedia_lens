@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- شريط التنقل -->
+<nav class="navbar">
+    <a href="/" class="btn-toggle">⬅ Back</a>
+    <div class="logo">🤖 AI Natural Language Search</div>
+    <div class="nav-right">
+        <span class="source-badge">Source: <b>ONLINE</b></span>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- منطقة البحث -->
+    <div class="search-hero">
+        <h2>Ask in Plain English</h2>
+        <p>Type your question — AI generates the SPARQL query and fetches results from DBpedia.</p>
+
+        <form class="search-form" method="POST" action="/search">
+            <input
+                type="text"
+                name="question"
+                id="questionInput"
+                placeholder="e.g. Books with less than 233 pages"
+                value="{{ question }}"
+                autocomplete="off"
+                required
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        <!-- أمثلة سريعة -->
+        <div class="examples">
+            <span class="example-chip" onclick="fill('Books with less than 233 pages')">📚 Books &lt;233 pages</span>
+            <span class="example-chip" onclick="fill('Authors born in France')">🇫🇷 Authors from France</span>
+            <span class="example-chip" onclick="fill('Books written by Victor Hugo')">✍️ Victor Hugo</span>
+            <span class="example-chip" onclick="fill('Novels published after 1900')">📖 After 1900</span>
+            <span class="example-chip" onclick="fill('Books with more than 1000 pages')">📖 Books &gt;1000 pages</span>
+        </div>
+    </div>
+
+    <!-- رسالة خطأ -->
+    {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <!-- الاستعلام المُولَّد -->
+    {% if generated_query %}
+        <div class="query-box-label">⚡ Generated SPARQL Query</div>
+        <div class="query-box">{{ generated_query }}</div>
+    {% endif %}
+
+    <!-- النتائج -->
+    {% if results %}
+        {% if results.get('error') %}
+            <div class="error-box">⚠️ SPARQL Error: {{ results.error }}</div>
+        {% else %}
+            {% set rows = results["results"]["bindings"] %}
+            {% set cols = results["head"]["vars"] %}
+
+            <div class="result-count">
+                ✅ <b>{{ rows | length }}</b> result(s) for: <i>"{{ question }}"</i>
+            </div>
+
+            {% if rows %}
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in cols %}
+                                <th>{{ col.replace('_', ' ') }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            {% for col in cols %}
+                                <td>{{ row[col].value if col in row else '—' }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-results">😕 No results found. Try rephrasing your question.</div>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+
+</div>
+
+<div class="footer">ENSET Skikda — Web Semantic Mini-Project 2026</div>
+
+<script>
+    function fill(text) {
+        document.getElementById('questionInput').value = text;
+    }
+</script>
+
+</body>
+</html>

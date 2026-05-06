@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- شريط التنقل -->
+<nav class="navbar">
+    <a href="/" class="btn-toggle">⬅ Back</a>
+    <div class="logo">{{ title }}</div>
+    <div class="nav-right">
+        <span class="source-badge">Source: <b>ONLINE</b></span>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>{{ title }}</h1>
+        <p>{{ results["results"]["bindings"] | length }} author(s) found.</p>
+    </div>
+
+    <!-- شبكة بطاقات المؤلفين -->
+    <div class="grid">
+        {% for r in results["results"]["bindings"] %}
+        <div class="card">
+            <img
+                src="{{ r.image.value if r.image else 'https://via.placeholder.com/300x220?text=No+Image' }}"
+                alt="{{ r.name.value }}"
+                onerror="this.onerror=null; this.src='https://placehold.co/300x220/1a1f2e/e8a045?text=No+Image';"
+            >
+            <div class="card-body">
+                <h3>{{ r.name.value }}</h3>
+                <p>
+                    {% if r.abstract %}
+                        {{ r.abstract.value[:220] }}...
+                    {% else %}
+                        No description available.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div class="footer">ENSET Skikda — Web Semantic Mini-Project 2026</div>
+
+</body>
+</html>
